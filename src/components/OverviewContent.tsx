@@ -92,11 +92,11 @@ export function OverviewContent() {
             <p className="text-[16px] font-medium text-[#0a0a0a] tracking-[-0.31px]">Revenue Overview</p>
             <p className="text-[16px] text-[#717182] tracking-[-0.31px]">Monthly revenue for the current year</p>
           </div>
-          <div className="h-[260px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={revenueData} id="revenue-chart">
+          <div className="h-[260px] min-h-[260px]">
+            <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={200}>
+              <AreaChart data={revenueData}>
                 <defs>
-                  <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="revenueGradient-overview" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#F54900" stopOpacity={0.3} />
                     <stop offset="95%" stopColor="#F54900" stopOpacity={0} />
                   </linearGradient>
@@ -108,7 +108,7 @@ export function OverviewContent() {
                   contentStyle={{ borderRadius: 10, border: "1px solid rgba(0,0,0,0.1)", fontSize: 13 }}
                   formatter={(value: number) => [`$${value.toLocaleString()}`, "Revenue"]}
                 />
-                <Area type="monotone" dataKey="revenue" stroke="#F54900" strokeWidth={2} fill="url(#revenueGradient)" />
+                <Area type="monotone" dataKey="revenue" stroke="#F54900" strokeWidth={2} fill="url(#revenueGradient-overview)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -120,9 +120,9 @@ export function OverviewContent() {
             <p className="text-[16px] font-medium text-[#0a0a0a] tracking-[-0.31px]">Weekly Sales</p>
             <p className="text-[16px] text-[#717182] tracking-[-0.31px]">Sales performance this week</p>
           </div>
-          <div className="h-[260px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weeklySalesData} id="weekly-sales-chart">
+          <div className="h-[260px] min-h-[260px]">
+            <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={200}>
+              <BarChart data={weeklySalesData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.1)" horizontal={true} vertical={false} />
                 <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#717182" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: "#717182" }} axisLine={false} tickLine={false} />

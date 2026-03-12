@@ -1000,7 +1000,7 @@ export function BloodTypeQueryStatements({ bloodCode, bloodName }: Props) {
   const currentQueries = queries[activeLang];
 
   const handleCopyCode = (idx: number, code: string) => {
-    navigator.clipboard.writeText(code);
+    try { navigator.clipboard.writeText(code); } catch {}
     setCopiedIdx(idx);
     setTimeout(() => setCopiedIdx(null), 2000);
   };
@@ -1008,59 +1008,7 @@ export function BloodTypeQueryStatements({ bloodCode, bloodName }: Props) {
   return (
     <div className="bg-white rounded-2xl border border-black/[0.06] overflow-hidden">
       {/* Header */}
-      <div className="px-6 pt-5 pb-4 border-b border-[#f0f0f0]">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-8 h-8 rounded-lg bg-[#f5f3ff] flex items-center justify-center">
-            <Code2 className="w-4 h-4 text-[#7c3aed]" />
-          </div>
-          <div>
-            <p className="text-[15px] font-medium text-[#0a0a0a] tracking-[-0.31px]">Query Statements</p>
-            <p className="text-[12px] text-[#717182] tracking-[-0.08px]">CRUD operations for {bloodCode} — {bloodName}</p>
-          </div>
-        </div>
-
-        {/* Language Tabs */}
-        <div className="flex flex-wrap items-center gap-2">
-          {langConfig.map((lang) => (
-            <button
-              key={lang.key}
-              onClick={() => { setActiveLang(lang.key); setExpandedQuery(0); }}
-              className={`inline-flex items-center gap-2 h-9 px-4 rounded-xl text-[13px] font-medium transition-all cursor-pointer border ${
-                activeLang === lang.key
-                  ? "border-current shadow-sm"
-                  : "border-transparent bg-[#f5f5f5] text-[#717182] hover:bg-[#ebebeb]"
-              }`}
-              style={activeLang === lang.key ? { color: lang.color, backgroundColor: lang.bg, borderColor: lang.color + "30" } : {}}
-            >
-              <span className={`w-5 h-5 rounded text-[10px] font-bold flex items-center justify-center text-white`}
-                style={{ backgroundColor: lang.color }}>
-                {lang.icon.charAt(0)}
-              </span>
-              {lang.label}
-            </button>
-          ))}
-
-          <div className="w-px h-6 bg-[#e5e5e5] mx-1 hidden sm:block" />
-
-          {/* Database Toggle */}
-          <div className="flex items-center bg-[#f5f5f5] rounded-xl p-0.5">
-            {dbConfig.map((db) => (
-              <button
-                key={db.key}
-                onClick={() => setActiveDb(db.key)}
-                className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[10px] text-[12px] font-medium transition-all cursor-pointer ${
-                  activeDb === db.key
-                    ? "bg-white text-[#0a0a0a] shadow-sm"
-                    : "text-[#717182] hover:text-[#0a0a0a]"
-                }`}
-              >
-                <Database className="w-3.5 h-3.5" />
-                {db.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      
 
       {/* Query List */}
       <div className="divide-y divide-[#f5f5f5]">
@@ -1071,34 +1019,7 @@ export function BloodTypeQueryStatements({ bloodCode, bloodName }: Props) {
           return (
             <div key={`${activeLang}-${idx}`}>
               {/* Query Header */}
-              <button
-                onClick={() => setExpandedQuery(isExpanded ? -1 : idx)}
-                className="w-full flex items-center justify-between px-6 py-3.5 hover:bg-[#fafafa] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <span className={`w-6 h-6 rounded-md text-[10px] font-bold flex items-center justify-center ${
-                    isExpanded ? "bg-[#7c3aed] text-white" : "bg-[#f5f5f5] text-[#717182]"
-                  }`}>
-                    {idx + 1}
-                  </span>
-                  <span className={`text-[13px] tracking-[-0.08px] ${isExpanded ? "text-[#0a0a0a] font-medium" : "text-[#717182]"}`}>
-                    {query.label}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={`text-[10px] font-medium uppercase tracking-[0.5px] px-2 py-0.5 rounded ${
-                    idx <= 1 ? "bg-[#eff6ff] text-[#1d4ed8]" : idx <= 2 ? "bg-[#f0fdf4] text-[#15803d]" : idx <= 3 ? "bg-[#fef3c6] text-[#bb4d00]" : idx === 4 ? "bg-[#f5f3ff] text-[#7c3aed]" : "bg-[#fef2f2] text-[#e53935]"
-                  }`}>
-                    {idx === 0 ? "SELECT" : idx === 1 ? "SELECT" : idx === 2 ? "SELECT" : idx === 3 ? "INSERT" : idx === 4 ? "UPDATE" : "DELETE"}
-                  </span>
-                  <svg
-                    className={`w-4 h-4 text-[#717182] transition-transform ${isExpanded ? "rotate-180" : ""}`}
-                    viewBox="0 0 16 16" fill="none"
-                  >
-                    <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-              </button>
+              
 
               {/* Code Block */}
               {isExpanded && (

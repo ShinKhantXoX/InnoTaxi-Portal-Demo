@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { ArrowLeft, Database, Key, Hash, Type, ToggleLeft, Calendar, Link2, Code2 } from "lucide-react";
+import { ArrowLeft, Database, Key, Hash, Type, ToggleLeft, Calendar, Link2, Code2, Layers, ChevronDown, Zap } from "lucide-react";
 
 interface Column {
   name: string;
@@ -574,7 +574,7 @@ function TableCard({ table, isHighlighted, onHover, onClick }: {
           <div key={col.name} className="px-5 py-2.5 flex items-center gap-3 hover:bg-[#fafafa] transition-colors">
             <span className="text-[#717182]/60">{col.icon}</span>
             <span className="text-[13px] text-[#0a0a0a] tracking-[-0.08px] min-w-[140px]">{col.name}</span>
-            <span className="text-[12px] text-[#717182] font-mono tracking-[-0.08px] min-w-[160px]">{col.type}</span>
+            <span className="text-[12px] text-[#717182] font-mono tracking-[-0.08px] min-w-[160px]">{col.type.startsWith("ENUM") ? col.type.toUpperCase() : col.type}</span>
             <div className="flex flex-wrap gap-1 ml-auto">
               {col.constraints.map((c) => (
                 <ConstraintBadge key={c} constraint={c} />
@@ -591,6 +591,8 @@ export function BloodTypeDatabaseDiagram() {
   const navigate = useNavigate();
   const [hoveredTable, setHoveredTable] = useState<string | null>(null);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
+  const [showQueryDropdown, setShowQueryDropdown] = useState(false);
+  const [showMigrationDropdown, setShowMigrationDropdown] = useState(false);
 
   const activeTable = selectedTable || hoveredTable;
 
@@ -629,24 +631,109 @@ export function BloodTypeDatabaseDiagram() {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
-          {[
-            { key: "nodejs", label: "Node.js", icon: "N", color: "#3c873a", bg: "#f0fdf4" },
-            { key: "csharp", label: "C#", icon: "C#", color: "#682876", bg: "#f3e8ff" },
-            { key: "laravel", label: "Laravel", icon: "L", color: "#e74430", bg: "#fef2f2" },
-            { key: "python", label: "Python", icon: "Py", color: "#3776ab", bg: "#eff6ff" },
-            { key: "java", label: "Java", icon: "J", color: "#f89820", bg: "#fffbeb" },
-            { key: "golang", label: "Golang", icon: "Go", color: "#00add8", bg: "#ecfeff" },
-          ].map((lang) => (
+          {/* Query Statement Dropdown */}
+          <div className="relative">
             <button
-              key={lang.key}
-              onClick={() => navigate(`/dashboard/blood-types/query-statements/${lang.key === "csharp" ? "csharp" : lang.key}`)}
-              className="h-9 px-3 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap border"
-              style={{ backgroundColor: lang.bg, color: lang.color, borderColor: `${lang.color}30` }}
+              onClick={() => { setShowQueryDropdown(!showQueryDropdown); setShowMigrationDropdown(false); }}
+              className="h-9 px-4 rounded-[10px] text-[13px] font-medium flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap border border-[#e5e7eb] bg-white hover:bg-[#f9fafb] text-[#0a0a0a] shadow-sm"
             >
-              <Code2 className="w-3.5 h-3.5" />
-              {lang.label}
+              <Code2 className="w-4 h-4 text-[#717182]" />
+              Query Statements
+              <span className="text-[10px] bg-[#f1f5f9] text-[#717182] px-1.5 py-0.5 rounded-full">6</span>
+              <ChevronDown className={`w-3.5 h-3.5 text-[#717182] transition-transform ${showQueryDropdown ? "rotate-180" : ""}`} />
             </button>
-          ))}
+            {showQueryDropdown && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setShowQueryDropdown(false)} />
+                <div className="absolute right-0 top-full mt-1.5 z-50 w-52 bg-white rounded-xl border border-black/10 shadow-lg overflow-hidden">
+                  <div className="px-3 py-2 border-b border-[#f0f0f0]">
+                    <p className="text-[11px] text-[#717182] tracking-[0.5px] uppercase">Select Language</p>
+                  </div>
+                  <div className="py-1">
+                    {[
+                      { key: "csharp", label: "C#", icon: "C#", color: "#682876", bg: "#f3e8ff" },
+                      { key: "laravel", label: "Laravel", icon: "L", color: "#e74430", bg: "#fef2f2" },
+                      { key: "nodejs", label: "Node.js", icon: "N", color: "#3c873a", bg: "#f0fdf4" },
+                      { key: "python", label: "Python", icon: "Py", color: "#3776ab", bg: "#eff6ff" },
+                      { key: "java", label: "Java", icon: "J", color: "#f89820", bg: "#fffbeb" },
+                      { key: "golang", label: "Golang", icon: "Go", color: "#00add8", bg: "#ecfeff" },
+                    ].map((lang) => (
+                      <button
+                        key={lang.key}
+                        onClick={() => { navigate(`/dashboard/blood-types/query-statements/${lang.key}`); setShowQueryDropdown(false); }}
+                        className="w-full flex items-center gap-3 px-3 py-2 hover:bg-[#f9fafb] transition-colors cursor-pointer text-left"
+                      >
+                        <span
+                          className="w-6 h-6 rounded-md text-[10px] font-bold flex items-center justify-center text-white shrink-0"
+                          style={{ backgroundColor: lang.color }}
+                        >
+                          {lang.icon}
+                        </span>
+                        <span className="text-[13px] text-[#0a0a0a] tracking-[-0.08px]">{lang.label}</span>
+                        <Code2 className="w-3.5 h-3.5 text-[#b0b0b0] ml-auto" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+          {/* Migration Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => { setShowMigrationDropdown(!showMigrationDropdown); setShowQueryDropdown(false); }}
+              className="h-9 px-4 rounded-[10px] text-[13px] font-medium flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap border border-[#e5e7eb] bg-white hover:bg-[#f9fafb] text-[#0a0a0a] shadow-sm"
+            >
+              <Layers className="w-4 h-4 text-[#717182]" />
+              Migration
+              <span className="text-[10px] bg-[#f1f5f9] text-[#717182] px-1.5 py-0.5 rounded-full">6</span>
+              <ChevronDown className={`w-3.5 h-3.5 text-[#717182] transition-transform ${showMigrationDropdown ? "rotate-180" : ""}`} />
+            </button>
+            {showMigrationDropdown && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setShowMigrationDropdown(false)} />
+                <div className="absolute right-0 top-full mt-1.5 z-50 w-52 bg-white rounded-xl border border-black/10 shadow-lg overflow-hidden">
+                  <div className="px-3 py-2 border-b border-[#f0f0f0]">
+                    <p className="text-[11px] text-[#717182] tracking-[0.5px] uppercase">Select Language</p>
+                  </div>
+                  <div className="py-1">
+                    {[
+                      { key: "csharp", label: "C#", icon: "C#", color: "#682876", bg: "#f3e8ff" },
+                      { key: "laravel", label: "Laravel", icon: "L", color: "#e74430", bg: "#fef2f2" },
+                      { key: "nodejs", label: "Node.js", icon: "N", color: "#3c873a", bg: "#f0fdf4" },
+                      { key: "python", label: "Python", icon: "Py", color: "#3776ab", bg: "#eff6ff" },
+                      { key: "java", label: "Java", icon: "J", color: "#f89820", bg: "#fffbeb" },
+                      { key: "golang", label: "Golang", icon: "Go", color: "#00add8", bg: "#ecfeff" },
+                    ].map((lang) => (
+                      <button
+                        key={`mig-${lang.key}`}
+                        onClick={() => { navigate(`/dashboard/blood-types/migrations/${lang.key}`); setShowMigrationDropdown(false); }}
+                        className="w-full flex items-center gap-3 px-3 py-2 hover:bg-[#f9fafb] transition-colors cursor-pointer text-left"
+                      >
+                        <span
+                          className="w-6 h-6 rounded-md text-[10px] font-bold flex items-center justify-center text-white shrink-0"
+                          style={{ backgroundColor: lang.color }}
+                        >
+                          {lang.icon}
+                        </span>
+                        <span className="text-[13px] text-[#0a0a0a] tracking-[-0.08px]">{lang.label}</span>
+                        <Layers className="w-3.5 h-3.5 text-[#b0b0b0] ml-auto" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+          {/* API Endpoints Button */}
+          <div className="w-px h-6 bg-[#e5e7eb]" />
+          <button
+            onClick={() => navigate("/dashboard/blood-types/api-endpoints")}
+            className="h-9 px-4 rounded-[10px] text-[13px] font-medium flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap border border-[#e53935]/20 bg-[#fef2f2] hover:bg-[#fee2e2] text-[#e53935] shadow-sm"
+          >
+            <Zap className="w-4 h-4" />
+            API Endpoints
+          </button>
         </div>
       </div>
 

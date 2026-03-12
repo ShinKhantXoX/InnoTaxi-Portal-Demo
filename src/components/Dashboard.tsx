@@ -4,7 +4,7 @@ import { useAuth } from "./auth-context";
 import imgLogo from "/Logo.svg";
 import {
   LayoutDashboard, Users, ShoppingCart, Car, BarChart3, Settings, FileText, Droplets,
-  Bell, LogOut, ChevronDown, ChevronRight,
+  Bell, LogOut, ChevronDown, ChevronRight, Shield,
 } from "lucide-react";
 
 const navItems = [
@@ -18,7 +18,7 @@ const navItems = [
 ];
 
 const masterDataItems = [
-  { icon: FileText, label: "License" },
+  { icon: FileText, label: "License", expandable: true, children: ["Driver License Type", "Driver License Policy"] },
   { icon: Droplets, label: "Blood Type" },
 ];
 
@@ -28,6 +28,7 @@ export function Dashboard() {
   const location = useLocation();
   const [driversOpen, setDriversOpen] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [licenseOpen, setLicenseOpen] = useState(location.pathname.startsWith("/dashboard/license-types"));
 
   const handleLogout = () => {
     logout();
@@ -115,25 +116,64 @@ export function Dashboard() {
           </p>
           <div className="space-y-1">
             {masterDataItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => {
-                  if (item.label === "Blood Type") {
-                    navigate("/dashboard/blood-types");
-                    setSidebarOpen(false);
-                  }
-                }}
-                className={`w-full flex items-center gap-3 px-3 h-11 rounded-[10px] cursor-pointer hover:bg-[#f5f5f5]/60 ${
-                  item.label === "Blood Type" && location.pathname.startsWith("/dashboard/blood-types") ? "bg-[#f5f5f5]" : ""
-                }`}
-              >
-                <item.icon className={`w-5 h-5 ${item.label === "Blood Type" && location.pathname.startsWith("/dashboard/blood-types") ? "text-[#171717]" : "text-[#717182]"}`} />
-                <span className={`text-[16px] font-medium tracking-[-0.31px] ${item.label === "Blood Type" && location.pathname.startsWith("/dashboard/blood-types") ? "text-[#171717]" : "text-[#717182]"}`}>{item.label}</span>
-                <span className="ml-auto flex items-center gap-2">
-                  
-                  <ChevronRight className="w-3.5 h-3.5 text-[#717182]" />
-                </span>
-              </button>
+              <div key={item.label}>
+                <button
+                  onClick={() => {
+                    if (item.label === "Blood Type") {
+                      navigate("/dashboard/blood-types");
+                      setSidebarOpen(false);
+                    }
+                    if (item.expandable) {
+                      setLicenseOpen(!licenseOpen);
+                    }
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 h-11 rounded-[10px] cursor-pointer hover:bg-[#f5f5f5]/60 ${
+                    item.label === "Blood Type" && location.pathname.startsWith("/dashboard/blood-types") ? "bg-[#f5f5f5]" : ""
+                  }`}
+                >
+                  <item.icon className={`w-5 h-5 ${item.label === "Blood Type" && location.pathname.startsWith("/dashboard/blood-types") ? "text-[#171717]" : "text-[#717182]"}`} />
+                  <span className={`text-[16px] font-medium tracking-[-0.31px] ${item.label === "Blood Type" && location.pathname.startsWith("/dashboard/blood-types") ? "text-[#171717]" : "text-[#717182]"}`}>{item.label}</span>
+                  <span className="ml-auto flex items-center gap-2">
+                    {item.expandable ? (
+                      <ChevronDown className={`w-3.5 h-3.5 text-[#717182] transition-transform ${licenseOpen ? "" : "-rotate-90"}`} />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5 text-[#717182]" />
+                    )}
+                  </span>
+                </button>
+                {item.expandable && licenseOpen && item.children && (
+                  <div className="ml-8 mt-0.5 pl-[17px] border-l border-[#e5e5e5] space-y-0.5">
+                    {item.children.map((child) => (
+                      <div
+                        key={child}
+                        onClick={() => {
+                          if (child === "Driver License Type") {
+                            navigate("/dashboard/license-types");
+                            setSidebarOpen(false);
+                          }
+                        }}
+                        className={`flex items-center gap-2 h-[35.5px] px-2 rounded-lg ${
+                          child === "Driver License Type" ? "cursor-pointer hover:bg-[#f5f5f5]/60" : ""
+                        } ${
+                          child === "Driver License Type" && location.pathname.startsWith("/dashboard/license-types") ? "bg-[#f5f5f5]" : ""
+                        }`}
+                      >
+                        <div className={`w-1.5 h-1.5 rounded-full ${
+                          child === "Driver License Type" && location.pathname.startsWith("/dashboard/license-types") ? "bg-[#171717]" : "bg-[#717182]/60"
+                        }`} />
+                        <span className={`text-[13px] tracking-[-0.08px] ${
+                          child === "Driver License Type" && location.pathname.startsWith("/dashboard/license-types") ? "text-[#171717]" : "text-[#717182]"
+                        }`}>{child}</span>
+                        {child === "Driver License Policy" && (
+                          <span className="bg-[#fef3c6] border border-[#ffd230] rounded px-1 py-px text-[8px] text-[#bb4d00] uppercase tracking-[0.4px] ml-auto">
+                            Not Ready
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         </nav>
@@ -163,9 +203,7 @@ export function Dashboard() {
             <button className="lg:hidden text-[#717182]" onClick={() => setSidebarOpen(true)}>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
             </button>
-            <h1 className="text-[24px] font-medium text-[#0a0a0a] tracking-[0.07px]">
-              {location.pathname.startsWith("/dashboard/blood-types") ? "Blood Type" : "Overview"}
-            </h1>
+            
           </div>
           <div className="flex items-center gap-3">
             <button className="relative w-9 h-9 rounded-[10px] flex items-center justify-center hover:bg-[#f5f5f5] cursor-pointer">

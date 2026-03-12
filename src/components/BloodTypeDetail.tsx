@@ -38,7 +38,7 @@ export function BloodTypeDetail() {
   const total = bt.driverCount + bt.customerCount;
 
   const handleCopy = (field: string, value: string) => {
-    navigator.clipboard.writeText(value);
+    try { navigator.clipboard.writeText(value); } catch {}
     setCopiedField(field);
     setTimeout(() => setCopiedField(null), 1500);
   };
@@ -46,7 +46,7 @@ export function BloodTypeDetail() {
   return (
     <div className="min-h-full">
       {/* Top Bar */}
-      <div className="bg-white border-b border-black/[0.06] sticky top-0 z-10">
+      <div className="sticky top-0 z-10">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
@@ -76,9 +76,9 @@ export function BloodTypeDetail() {
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-8 py-6 space-y-6">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
         {/* Hero Section */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#dc2626] via-[#e53935] to-[#ef5350] rounded-2xl p-6 lg:p-8">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#dc2626] via-[#e53935] to-[#ef5350] rounded-2xl p-5 sm:p-6 lg:p-8">
           {/* Background pattern */}
           <div className="absolute inset-0 opacity-[0.07]">
             <div className="absolute top-[-20%] right-[-5%] w-[300px] h-[300px] rounded-full border-[40px] border-white" />

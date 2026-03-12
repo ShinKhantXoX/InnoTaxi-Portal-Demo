@@ -1,4 +1,4 @@
-import { BloodTypeQueryPage, type QueryItem, type LangConfig } from "./BloodTypeQueryPage.tsx";
+import { BloodTypeQueryPage, type QueryItem, type LangConfig } from "./BloodTypeQueryPage";
 
 const lang: LangConfig = {
   key: "laravel",

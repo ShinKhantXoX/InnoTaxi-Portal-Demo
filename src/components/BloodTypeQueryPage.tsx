@@ -54,7 +54,7 @@ export function BloodTypeQueryPage({ lang, queries }: { lang: LangConfig; querie
   });
 
   const handleCopy = (idx: number, code: string) => {
-    navigator.clipboard.writeText(code);
+    try { navigator.clipboard.writeText(code); } catch {}
     setCopiedIdx(idx);
     setTimeout(() => setCopiedIdx(null), 2000);
   };

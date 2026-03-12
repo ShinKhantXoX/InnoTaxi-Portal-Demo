@@ -152,15 +152,7 @@ export function BloodTypeList() {
               { key: "java", label: "Java", color: "#f89820", bg: "#fffbeb" },
               { key: "golang", label: "Golang", color: "#00add8", bg: "#ecfeff" },
             ].map((lang) => (
-              <button
-                key={lang.key}
-                onClick={() => navigate(`/dashboard/blood-types/query-statements/${lang.key}`)}
-                className="h-9 px-3 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap border"
-                style={{ backgroundColor: lang.bg, color: lang.color, borderColor: `${lang.color}30` }}
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                {lang.label}
-              </button>
+              null
             ))}
             <button
               onClick={() => navigate("/dashboard/blood-types/database-diagram")}
